@@ -1,0 +1,80 @@
+name: emberwatch
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  environment: &environment
+    DATA_MODE: ${DATA_MODE:-demo}
+    DATABASE_URL: postgresql://emberwatch:${POSTGRES_PASSWORD:-emberwatch_local_only}@database:5432/emberwatch
+    PYTHONPATH: /app/backend:/app
+  depends_on:
+    database:
+      condition: service_healthy
+
+services:
+  database:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: emberwatch
+      POSTGRES_USER: emberwatch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-emberwatch_local_only}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U emberwatch -d emberwatch]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    <<: *backend
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_INTERNAL_URL: http://backend:8000
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  pipeline:
+    <<: *backend
+    profiles: [tools]
+    environment:
+      <<: *environment
+      FIRMS_MAP_KEY: ${FIRMS_MAP_KEY:-}
+    volumes:
+      - ./data:/inputs:ro
+      - raw_data:/app/data/raw
+    command: [python, -m, pipeline.ingest, --days, "3"]
+
+  tests:
+    <<: *backend
+    profiles: [test]
+    command: [python, -m, pytest, -q]
+    environment:
+      <<: *environment
+      DATA_MODE: demo
+      TEST_DATABASE_URL: postgresql://emberwatch:${POSTGRES_PASSWORD:-emberwatch_local_only}@database:5432/emberwatch
+
+volumes:
+  postgres_data:
+  raw_data:

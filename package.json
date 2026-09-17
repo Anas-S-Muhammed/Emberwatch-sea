@@ -1,0 +1,1 @@
+{"name":"emberwatch-workspace","private":true,"scripts":{"dev":"node scripts/preview.mjs"}}
