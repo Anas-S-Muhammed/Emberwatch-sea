@@ -52,6 +52,116 @@ flowchart TD
 
 Observation identity is a SHA-256 hash of satellite, UTC acquisition time, and normalized coordinates, making overlapping ingestion windows idempotent. Country assignment uses bundled Natural Earth boundaries and retains unmatched points as `Unassigned`. The database schema creates spatial, time, country, and H3 indexes. The population pipeline aggregates valid raster cells into occupied H3 cells and records source, year, and coverage metadata.
 
+## Diagrams
+
+### System architecture
+
+```mermaid
+flowchart LR
+    subgraph Sources["External data"]
+        FIRMS["NASA FIRMS<br/>VIIRS NRT"]
+        WP["WorldPop<br/>count raster"]
+        NE["Natural Earth<br/>boundaries"]
+    end
+    subgraph Pipeline["Pipeline (Python, GeoPandas, H3, Rasterio)"]
+        ING["ingest.py"]
+        POP["population.py"]
+    end
+    subgraph Data["Persistence"]
+        DB[("PostgreSQL 16<br/>+ PostGIS 3.4")]
+    end
+    subgraph Backend["Backend (FastAPI)"]
+        API["/v1/explore<br/>/v1/meta<br/>/health"]
+        AN["analysis.py<br/>scoring"]
+        REPO["Repository<br/>Memory or Postgres"]
+    end
+    subgraph Frontend["Frontend (Next.js)"]
+        UI["Map, table, chart,<br/>inspector, CSV"]
+    end
+    FIRMS --> ING
+    NE --> ING
+    WP --> POP
+    ING --> DB
+    POP --> DB
+    DB --> REPO
+    REPO --> AN
+    AN --> API
+    API --> UI
+```
+
+### Request flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as Next.js workspace
+    participant API as FastAPI
+    participant Repo as Repository
+    participant DB as PostGIS
+    User->>UI: Set country, dates, satellite, confidence
+    UI->>API: GET /v1/explore (via proxy)
+    API->>Repo: query(mode, filters)
+    Repo->>DB: Spatial and time-indexed select
+    DB-->>Repo: Observations and populations
+    Repo-->>API: Rows (rejected if over 50,000)
+    API->>API: Aggregate by H3 cell, compute scores
+    API-->>UI: Cells, metrics, trend
+    UI-->>User: Map, ranked table, inspector
+```
+
+### Class diagram
+
+```mermaid
+classDiagram
+    class Observation {
+        +str id
+        +float latitude
+        +float longitude
+        +datetime acquired_at
+        +float frp
+        +Confidence confidence
+        +str satellite
+        +str country
+        +str h3
+        +Mode mode
+        +timezone_required(value) datetime
+    }
+    class Population {
+        +float people
+        +str source
+        +int year
+        +float coverage
+    }
+    class MemoryRepository {
+        +query(mode, start, end, country, confidence, satellite, bbox)
+        +population(cells, mode)
+        +latest(mode)
+        +healthy() bool
+    }
+    class PostgresRepository {
+        +connect()
+        +initialize(seed)
+        +upsert(rows) int
+        +query(mode, start, end, country, confidence, satellite, bbox)
+        +population(cells, mode)
+        +save_population(cells, mode)
+        +latest(mode)
+        +healthy() bool
+    }
+    class TooManyRows
+    class Analysis {
+        +activity_score(count, max_frp, age_hours) float
+        +priority_score(activity, population) float
+        +explore(rows, populations) dict
+    }
+    MemoryRepository ..> Observation : returns
+    PostgresRepository ..> Observation : stores and returns
+    PostgresRepository ..> Population : stores and returns
+    PostgresRepository ..> TooManyRows : raises
+    Analysis ..> Observation : aggregates
+    Analysis ..> Population : enriches
+```
+
 ## Repository structure
 
 | Path | Purpose |
