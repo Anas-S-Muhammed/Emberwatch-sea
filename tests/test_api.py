@@ -4,6 +4,7 @@ import io
 import pytest
 from fastapi.testclient import TestClient
 
+from emberwatch import snapshot
 from emberwatch.main import app
 
 
@@ -63,3 +64,20 @@ def test_live_mode_cannot_fall_back_to_demo(monkeypatch):
     with pytest.raises(RuntimeError, match="requires DATABASE_URL"):
         with TestClient(app):
             pass
+
+
+def test_snapshot_mode_serves_saved_real_detections(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("DATA_MODE", "snapshot")
+    with TestClient(app) as client:
+        meta = client.get("/v1/meta").json()
+        assert meta["mode"] == "snapshot" and not meta["stale"]
+        assert "not current" in meta["notice"]
+        result = client.get("/v1/explore?days=31").json()
+        saved = snapshot.CSV_PATH.read_text(encoding="utf-8").strip().splitlines()[1:]
+        assert result["summary"]["detections"] == len(saved)
+        assert result["summary"]["detections"] == sum(d["count"] for d in result["trend"])
+        # No population raster is bundled, so nothing may be invented.
+        assert result["summary"]["population_in_cells"] is None
+        assert result["ranked_by"] == "activity"
+        assert client.get("/v1/explore?country=Malaysia&days=31").json()["summary"]["detections"] > 0

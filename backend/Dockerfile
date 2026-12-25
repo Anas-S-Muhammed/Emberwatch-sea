@@ -7,6 +7,7 @@ COPY backend /app/backend
 COPY pipeline /app/pipeline
 COPY database /app/database
 COPY data/countries.geojson /app/data/countries.geojson
+COPY data/snapshot /app/data/snapshot
 COPY tests /app/tests
 COPY pyproject.toml /app/pyproject.toml
 RUN mkdir -p /app/data/raw && useradd --create-home --uid 10001 app && chown -R app:app /app

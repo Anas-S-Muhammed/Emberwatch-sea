@@ -3,6 +3,7 @@
 !.env.example
 node_modules/
 .next/
+frontend/public/maplibre/
 __pycache__/
 *.py[cod]
 .pytest_cache/

@@ -96,7 +96,7 @@ export default function Workspace() {
         <button aria-current={view === 'table' ? 'page' : undefined} onClick={() => setView('table')}><Table2 size={16}/> Ranked zones</button>
         <button aria-current={view === 'methodology' ? 'page' : undefined} onClick={() => setView('methodology')}><BookOpen size={16}/> Methodology</button>
       </nav>
-      <div className="topbar-right"><span className={`mode-badge ${isDemo ? 'demo' : ''}`}><Database size={12}/>{meta ? isDemo ? 'DEMO DATA' : 'FIRMS DATA' : 'CONNECTING'}</span><a className="api-link" href="/api/health" target="_blank" rel="noreferrer">API <ArrowUpRight size={14}/></a></div>
+      <div className="topbar-right"><span className={`mode-badge ${isDemo ? 'demo' : ''}`}><Database size={12}/>{meta ? isDemo ? 'DEMO DATA' : meta.mode === 'snapshot' ? 'FIRMS SNAPSHOT' : 'FIRMS DATA' : 'CONNECTING'}</span><a className="api-link" href="/api/health" target="_blank" rel="noreferrer">API <ArrowUpRight size={14}/></a></div>
     </header>
 
     <section className="titlebar"><div><div className="eyebrow">GEOSPATIAL OBSERVATORY <span className="slash">/</span> 01</div><h1>Thermal activity <span>across Southeast Asia</span></h1></div>

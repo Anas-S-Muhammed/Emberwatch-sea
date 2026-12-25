@@ -16,6 +16,24 @@ This project demonstrates an end-to-end geospatial analytics workflow rather tha
 
 The default demo contains 1,680 deterministic synthetic observations. Those values are test inputs for reproducible software behavior, not findings about current conditions in Southeast Asia. Live ingestion supports the three VIIRS NRT products configured in `pipeline/ingest.py`, retrieves a Southeast Asia bounding box from NASA FIRMS, and stores the raw response hash alongside ingestion counts. Population enrichment is optional and accepts a count raster such as a selected WorldPop product; cells below 95% coverage do not receive a resident estimate.
 
+## Real data snapshot
+
+![EmberWatch showing saved NASA FIRMS detections](docs/images/real-data-snapshot.png)
+
+Besides the synthetic demo, the repository includes one saved NASA FIRMS export: NOAA-20 VIIRS, 18 to 25 December 2026, with 10,292 detections inside the pipeline's bounding box. It needs no API key:
+
+```bash
+DATA_MODE=snapshot docker compose up --build
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:DATA_MODE="snapshot"; docker compose up --build
+```
+
+These are real observations but not current fire conditions. No population raster is bundled, so cells are ranked by activity score. Data source: NASA's Fire Information for Resource Management System (FIRMS).
+
 ## Features
 
 - **Interactive workspace:** Map detections with MapLibre and deck.gl, or switch to a ranked cell table.

@@ -7,6 +7,8 @@ test('demo loads real map layers and filters reconcile', async ({page}) => {
   await expect(page.getByText('DEMO DATA', {exact: true})).toBeVisible();
   await expect(page.locator('.metric-value').first()).toHaveText('1,680');
   await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+  // Place labels are added only after the map's layers have loaded, so a blank map fails here.
+  await expect(page.locator('.map-place')).toHaveCount(10);
   await page.getByLabel('Country', {exact: true}).selectOption('Malaysia');
   await expect(page.locator('.metric-value').first()).toHaveText('195');
   await page.locator('.zone-row').first().click();
@@ -44,6 +46,7 @@ test('mobile has no document overflow and exposes controls', async ({page}) => {
 test('backend error is explicit and does not fabricate results', async ({page}) => {
   await page.route('**/api/v1/explore?*', route => route.fulfill({status: 503, contentType: 'application/json', body: JSON.stringify({detail: 'Backend unavailable for test'})}));
   await page.goto('/');
-  await expect(page.getByRole('alert')).toContainText('Backend unavailable for test');
+  // Next.js adds its own empty alert region, so pick the one with the message.
+  await expect(page.getByRole('alert').filter({hasText: 'Backend unavailable for test'})).toBeVisible();
   await expect(page.getByRole('button', {name: 'Export zones'})).toBeDisabled();
 });

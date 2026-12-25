@@ -10,7 +10,7 @@
 
 ## Satellite data
 
-NASA FIRMS data is not bundled. Live observations come from the user's chosen NASA API/CSV retrieval. Cite the specific VIIRS product, dates and NASA FIRMS when publishing findings. Follow NASA's current data-use and citation guidance: https://firms.modaps.eosdis.nasa.gov/
+One NASA FIRMS export is bundled for snapshot mode (`data/snapshot/`: NOAA-20 VIIRS 375 m near real-time, 18 to 25 December 2026, clipped to the pipeline bounding box). Live observations come from the user's chosen NASA API/CSV retrieval. Cite the specific VIIRS product, dates and NASA FIRMS when publishing findings. Follow NASA's current data-use and citation guidance: https://firms.modaps.eosdis.nasa.gov/
 
 ## Population
 

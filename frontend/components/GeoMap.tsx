@@ -11,6 +11,9 @@ import type {Observation, Snapshot, Zone} from '@/lib/types';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import CanvasMap from './CanvasMap';
 
+// Served from public/ (see scripts/copy-map-worker.mjs); without it the map never finishes loading.
+maplibregl.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
+
 type Props = {data: Snapshot; selected: Zone | null; onSelect: (zone: Zone) => void; layer: 'detections' | 'priority' | 'population'; country: string; reset: number};
 const views: Record<string, [number, number, number]> = {
   Indonesia: [115, -2.5, 4.5], Malaysia: [109, 4, 5], Thailand: [101, 16, 5],

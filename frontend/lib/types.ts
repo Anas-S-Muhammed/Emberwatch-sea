@@ -1,4 +1,4 @@
-export type Mode = 'demo' | 'live';
+export type Mode = 'demo' | 'live' | 'snapshot';
 export type Observation = {id: string; latitude: number; longitude: number; acquired_at: string; frp: number; confidence: string; satellite: string; country: string; h3: string; mode: Mode};
 export type Zone = {id: string; country: string; latitude: number; longitude: number; count: number; max_frp: number; mean_frp: number; activity: number; priority: number | null; population: number | null; population_source: string | null; population_year: number | null; population_coverage: number | null; high_confidence: number; latest: string; area_km2: number; geometry: {type: 'Polygon'; coordinates: number[][][]}};
 export type Snapshot = {

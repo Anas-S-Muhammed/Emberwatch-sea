@@ -6,6 +6,8 @@
 
 `DATA_MODE=live` queries only real ingested observations in PostgreSQL. It uses the current UTC time for recency. A stale-data notice appears when the latest stored observation is over 24 hours old. Empty data, missing population and a failed database remain explicit.
 
+`DATA_MODE=snapshot` serves one saved NASA FIRMS export from `data/snapshot/` (NOAA-20 VIIRS near real-time, 18 to 25 December 2026, clipped to the bounding box below). It is read into memory at start-up, so no database query or API key is involved. Recency is measured from the newest saved detection, and the view is labelled as a snapshot.
+
 ## NASA FIRMS
 
 The pipeline accepts VIIRS confidence flags `l`, `n`, `h` or their full names. MODIS numeric confidence is intentionally rejected to avoid conflating different sensor semantics.

@@ -18,9 +18,10 @@ class TooManyRows(ValueError):
 
 
 class MemoryRepository:
-    def __init__(self):
-        self.rows = demo.observations()
-        self.pop = demo.populations(self.rows)
+    def __init__(self, rows: list[Observation] | None = None):
+        # Without rows this is the synthetic demo. Supplied rows carry no population counts.
+        self.rows = demo.observations() if rows is None else rows
+        self.pop = demo.populations(self.rows) if rows is None else {}
 
     def query(self, mode, start, end, country, confidence, satellite, bbox=None):
         return [r for r in self.rows if r.mode == mode and start <= r.acquired_at <= end
