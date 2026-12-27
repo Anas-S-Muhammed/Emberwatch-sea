@@ -31,7 +31,9 @@ async def lifespan(app: FastAPI):
     if mode == "live" and not url:
         raise RuntimeError("Live mode requires DATABASE_URL; no synthetic fallback is allowed")
     if mode == "snapshot":
-        repo = MemoryRepository(snapshot.observations())  # read from the saved CSV, no database needed
+        rows = snapshot.observations()
+        repo = MemoryRepository(rows)  # read from the saved CSV, no database needed
+        app.state.first_day = min(row.acquired_at for row in rows).date()
     else:
         repo = PostgresRepository(url) if url else MemoryRepository()
         if url:
@@ -76,12 +78,12 @@ def anchor_for(mode, repo):
     return datetime.now(timezone.utc)
 
 
-def notice_for(mode, repo):
+def notice_for(mode, repo, first_day=None):
     if mode == "demo":
         return "Synthetic scenario. Not current fire conditions."
     if mode == "snapshot":
         newest = repo.latest("live")
-        return (f"Saved NASA FIRMS detections up to {newest:%d %b %Y}. "
+        return (f"Saved NASA FIRMS detections, {first_day:%d %b} to {newest:%d %b %Y}. "
                 "Real observations, not current fire conditions.")
     return "NASA FIRMS detections. Ingestion is manual or externally scheduled; not continuous streaming."
 
@@ -95,7 +97,7 @@ def metadata(request: Request):
     return {"mode": mode, "anchor": anchor.isoformat(), "latest_observation": latest,
             "countries": COUNTRIES, "h3_resolution": 5,
             "stale": latest is None or (anchor - latest).total_seconds() > 86400,
-            "notice": notice_for(mode, repo)}
+            "notice": notice_for(mode, repo, getattr(request.app.state, "first_day", None))}
 
 
 def parse_bbox(value):
@@ -134,6 +136,10 @@ def dashboard(
     rows = repo.query(stored_mode(mode), start, end, country, confidence, satellite, parse_bbox(bbox))
     populations = repo.population({row.h3 for row in rows}, stored_mode(mode))
     result = explore(rows, populations, start, end, anchor)
+    if mode == "snapshot":
+        # Days before the export begins were never observed here, so do not chart them as zero.
+        first_day = request.app.state.first_day.isoformat()
+        result["trend"] = [day for day in result["trend"] if day["date"] >= first_day]
     result["meta"] = {"mode": mode, "start": start.isoformat(), "end": end.isoformat(),
                       "anchor": anchor.isoformat(), "complete": True, "h3_resolution": 5}
     if output == "csv":
