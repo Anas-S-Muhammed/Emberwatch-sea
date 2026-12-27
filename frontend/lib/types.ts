@@ -12,3 +12,5 @@ export const number = (value: number | null | undefined) => value == null ? '—
 export const compact = (value: number | null | undefined) => value == null ? '—' : new Intl.NumberFormat('en-US', {notation: 'compact', maximumFractionDigits: 1}).format(value);
 export const dayLabel = (value: string) => new Date(value).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', timeZone: 'UTC'});
 export const scoreFor = (zone: Zone, metric: 'priority' | 'activity') => zone[metric] ?? zone.activity;
+// "Unassigned" points lie outside the listed countries or off the coast. The stored value is unchanged.
+export const placeName = (country: string) => country === 'Unassigned' ? 'Outside SEA / offshore' : country;

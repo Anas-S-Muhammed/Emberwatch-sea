@@ -7,7 +7,7 @@ import {MapboxOverlay} from '@deck.gl/mapbox';
 import {GeoJsonLayer, ScatterplotLayer} from '@deck.gl/layers';
 import type {PickingInfo} from '@deck.gl/core';
 import {Compass, Minus, Plus, RotateCcw} from 'lucide-react';
-import type {Observation, Snapshot, Zone} from '@/lib/types';
+import {placeName, type Observation, type Snapshot, type Zone} from '@/lib/types';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import CanvasMap from './CanvasMap';
 
@@ -117,7 +117,7 @@ export default function GeoMap({data, selected, onSelect, layer, country, reset}
     ], getTooltip: info => {
       if (!info.object) return null;
       const z = zoneMap.get(info.object.properties?.id ?? info.object.h3);
-      return z ? {text: `${z.country} · ${z.count} detections\n${data.ranked_by === 'priority' ? 'Priority' : 'Activity'} ${(z[data.ranked_by] ?? z.activity).toFixed(1)} / 100`,
+      return z ? {text: `${placeName(z.country)} · ${z.count} detections\n${data.ranked_by === 'priority' ? 'Priority' : 'Activity'} ${(z[data.ranked_by] ?? z.activity).toFixed(1)} / 100`,
         style: {backgroundColor: '#151f26', color: '#ebedea', fontSize: '13px', padding: '10px 12px', border: '1px solid #34434a'}} : null;
     }});
   }, [data, selected, layer, ready]);

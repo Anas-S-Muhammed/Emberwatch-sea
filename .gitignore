@@ -17,3 +17,4 @@ data/population/*
 !data/population/.gitkeep
 .DS_Store
 .sites-runtime/
+!data/snapshot/observations.json.gz

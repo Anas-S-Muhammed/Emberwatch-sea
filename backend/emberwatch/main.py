@@ -10,6 +10,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, Response
 
 from . import demo, snapshot
@@ -42,6 +43,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="EmberWatch API", version="1.0.0", lifespan=lifespan,
               description="Satellite thermal-anomaly exploration. Not an emergency warning system.")
+app.add_middleware(GZipMiddleware, minimum_size=10_000)
 
 
 @app.exception_handler(TooManyRows)

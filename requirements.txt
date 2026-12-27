@@ -1,0 +1,5 @@
+# Hosted snapshot API only. Local development and CI use backend/requirements.txt.
+fastapi==0.115.12
+pydantic==2.11.4
+h3==4.2.2
+psycopg[binary]==3.2.9
