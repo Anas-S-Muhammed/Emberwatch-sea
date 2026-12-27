@@ -8,6 +8,8 @@ EmberWatch SEA is a full-stack data application that turns VIIRS satellite obser
 
 **Next.js · TypeScript · MapLibre · deck.gl · FastAPI · PostgreSQL/PostGIS · GeoPandas · H3 · Docker**
 
+**Live:** <https://emberwatch-sea.vercel.app> (saved NASA FIRMS snapshot, 18 to 25 December 2026; not current fire conditions)
+
 ## Value proposition
 
 This project demonstrates an end-to-end geospatial analytics workflow rather than only a map UI. Raw or fixture observations are normalized, deduplicated, assigned to countries with a point-in-polygon join, persisted with spatial indexes, aggregated into H3 cells, and exposed through a FastAPI service. The frontend presents the same filtered dataset as a map, ranked table, metrics, trend chart, cell inspector, and CSV export. Analytical boundaries are visible in the product: missing population remains missing, live mode never silently falls back to demo records, and the score is described as a heuristic rather than a validated prediction.
