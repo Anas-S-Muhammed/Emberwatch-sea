@@ -34,6 +34,14 @@ $env:DATA_MODE="snapshot"; docker compose up --build
 
 These are real observations but not current fire conditions. No population raster is bundled, so cells are ranked by activity score. Data source: NASA's Fire Information for Resource Management System (FIRMS).
 
+## Hosted snapshot setup
+
+The hosted setup serves the saved FIRMS snapshot without a database, so it differs from the Docker stack, which uses PostGIS. It is two Vercel projects from this repository: the API from the repository root (`app.py`, `requirements.txt`) and the web app from `frontend/` with `API_INTERNAL_URL` set to the API project's URL. After changing the snapshot CSV, rebuild the prebuilt file:
+
+```bash
+python scripts/build_snapshot.py
+```
+
 ## Features
 
 - **Interactive workspace:** Map detections with MapLibre and deck.gl, or switch to a ranked cell table.
