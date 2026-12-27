@@ -1,3 +1,16 @@
+# The [project] table is what Vercel installs for the hosted snapshot API (keep it in step with
+# requirements.txt). Local development, Docker and CI use backend/requirements.txt.
+[project]
+name = "emberwatch-api"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.115.12",
+    "pydantic==2.11.4",
+    "h3==4.2.2",
+    "psycopg[binary]==3.2.9",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["backend", "."]
